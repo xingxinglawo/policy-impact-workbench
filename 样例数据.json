@@ -1,0 +1,19 @@
+{
+  "lookups": [
+    {
+      "topic": "retention",
+      "as_of": "2026-09-30",
+      "version": "RET-01"
+    },
+    {
+      "topic": "retention",
+      "as_of": "2026-10-01",
+      "version": "RET-02"
+    },
+    {
+      "topic": "retention",
+      "as_of": "2025-01-01",
+      "state": "missing"
+    }
+  ]
+}

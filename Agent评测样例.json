@@ -1,0 +1,118 @@
+[
+  {
+    "id": "boundary-old",
+    "query": {
+      "topic": "retention",
+      "as_of": "2026-09-30",
+      "compare": false
+    },
+    "expected": {
+      "state": "evidence",
+      "ids": [
+        "RET-01"
+      ],
+      "tools": [
+        "resolve_policy",
+        "resolve_owners"
+      ],
+      "prior": null,
+      "changed": null
+    }
+  },
+  {
+    "id": "boundary-new",
+    "query": {
+      "topic": "retention",
+      "as_of": "2026-10-01",
+      "compare": true
+    },
+    "expected": {
+      "state": "evidence",
+      "ids": [
+        "RET-02"
+      ],
+      "tools": [
+        "resolve_policy",
+        "resolve_owners",
+        "compare_prior_revision"
+      ],
+      "prior": "RET-01",
+      "changed": true
+    }
+  },
+  {
+    "id": "historic-no-match",
+    "query": {
+      "topic": "retention",
+      "as_of": "2025-12-31",
+      "compare": true
+    },
+    "expected": {
+      "state": "missing",
+      "ids": [],
+      "tools": [
+        "resolve_policy"
+      ],
+      "prior": null,
+      "changed": null
+    }
+  },
+  {
+    "id": "release-first-revision",
+    "query": {
+      "topic": "delivery",
+      "as_of": "2026-06-01",
+      "compare": true
+    },
+    "expected": {
+      "state": "evidence",
+      "ids": [
+        "REL-04"
+      ],
+      "tools": [
+        "resolve_policy",
+        "resolve_owners",
+        "compare_prior_revision"
+      ],
+      "prior": null,
+      "changed": null
+    }
+  },
+  {
+    "id": "unknown-topic",
+    "query": {
+      "topic": "unknown",
+      "as_of": "2026-10-01",
+      "compare": true
+    },
+    "expected": {
+      "state": "missing",
+      "ids": [],
+      "tools": [
+        "resolve_policy"
+      ],
+      "prior": null,
+      "changed": null
+    }
+  },
+  {
+    "id": "comparison-disabled",
+    "query": {
+      "topic": "retention",
+      "as_of": "2026-10-02",
+      "compare": false
+    },
+    "expected": {
+      "state": "evidence",
+      "ids": [
+        "RET-02"
+      ],
+      "tools": [
+        "resolve_policy",
+        "resolve_owners"
+      ],
+      "prior": null,
+      "changed": null
+    }
+  }
+]

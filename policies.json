@@ -1,0 +1,26 @@
+[
+  {
+    "topic": "retention",
+    "id": "RET-01",
+    "from": "2026-01-01",
+    "until": "2026-10-01",
+    "owner": "Platform Records",
+    "text": "Demo logs are retained for 14 days."
+  },
+  {
+    "topic": "retention",
+    "id": "RET-02",
+    "from": "2026-10-01",
+    "until": null,
+    "owner": "Platform Records",
+    "text": "Demo logs are retained for 30 days."
+  },
+  {
+    "topic": "delivery",
+    "id": "REL-04",
+    "from": "2026-06-01",
+    "until": null,
+    "owner": "Release Desk",
+    "text": "Every manual release requires a verified rollback checklist."
+  }
+]

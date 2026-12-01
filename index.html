@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>制度版本助手</title>
+<style>body{font:16px/1.65 system-ui;max-width:780px;margin:3rem auto;padding:0 1rem;color:#263449}label{display:inline-grid;margin-right:1rem}button,select,input{font:inherit;padding:.5rem}button{background:#254775;color:white;border:0}pre{background:#edf3fa;padding:1rem;white-space:pre-wrap}</style>
+<h1>制度版本助手</h1><form><label>主题<select name="topic"><option value="retention">日志留存</option><option value="delivery">发布交接</option></select></label><label>生效日期<input type="date" name="as_of" value="2026-10-01" required></label><label>执行方式<select name="mode"><option value="classic">按日期查原文</option><option value="agent">MCP 核验与版本比较</option></select></label><button>查询依据</button></form><pre id="result" aria-live="polite"></pre>
+<script>
+document.querySelector("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const target=document.querySelector("#result");
+    try {
+        const query=Object.fromEntries(new FormData(event.target));
+        const mode=query.mode;
+        delete query.mode;
+        if (mode === "agent") query.compare=true;
+        const response=await fetch(mode === "agent" ? "/api/assistant" : "/api/brief",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(query)});
+        if (!response.ok) throw Error("查询失败");
+        const result=await response.json();
+        if (mode === "agent") {
+            const status = result.source_mode === "mcp" ? "MCP 工具核验" : "MCP 暂不可用，采用本地制度证据";
+            const compare = result.comparison;
+            target.textContent = [
+                status,
+                ...(result.sources.length ? result.sources.map(row => row.id+"  "+row.text) : ["该日期没有足够依据"]),
+                ...(result.owners.length ? ["责任团队  "+result.owners.join("、")] : []),
+                ...(compare && compare.prior ? ["版本对照  "+compare.prior+" → "+compare.current, "上一版  "+compare.prior_text] : []),
+                "工具轨迹  "+result.tool_trace.map(item => item.tool+" ("+item.state+")").join(" → "),
+                ...(result.summary ? ["模型摘要  "+result.summary] : [])
+            ].join("\n");
+            return;
+        }
+        target.textContent=result.state==="missing" ? "该日期没有足够依据" : [
+            ...result.sources.map(row => row.id+"  "+row.text),
+            "责任团队  "+result.tool.owners.join("、"),
+            ...(result.summary ? ["模型摘要  "+result.summary] : [])
+        ].join("\n");
+    } catch (error) { target.textContent=error.message; }
+});
+</script></html>

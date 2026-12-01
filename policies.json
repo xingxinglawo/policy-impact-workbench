@@ -22,5 +22,13 @@
     "until": null,
     "owner": "Release Desk",
     "text": "Every manual release requires a verified rollback checklist."
+  },
+  {
+    "topic": "archive",
+    "id": "ARC-01",
+    "from": "2026-01-01",
+    "until": "2026-08-01",
+    "owner": "Archive Desk",
+    "text": "Quarterly reports are staged on the legacy archive."
   }
 ]

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制度变更影响</title>
+<style>
+:root{font:16px/1.55 system-ui,sans-serif;background:#f5f7f6;color:#203633}
+body{max-width:860px;margin:2.5rem auto;padding:0 1.25rem}
+a{color:#1b6559} h1{margin:.8rem 0;font-size:clamp(1.8rem,6vw,2.55rem)}
+form,article{background:white;border:1px solid #dae5e1;border-radius:.8rem;padding:1rem;margin:1rem 0}
+fieldset{border:0;padding:0;margin:1rem 0} legend{font-weight:600;margin-bottom:.4rem}
+.controls{display:flex;gap:.75rem;flex-wrap:wrap} label{display:inline-flex;gap:.4rem;align-items:center}
+input,button{font:inherit} input[type=date]{border:1px solid #9db5ad;border-radius:.4rem;padding:.45rem}
+button{padding:.55rem .85rem;border:1px solid #24594f;border-radius:.4rem;color:white;background:#24594f;cursor:pointer}
+button.secondary{background:white;color:#24594f} button:disabled{opacity:.5;cursor:default}
+article h2{font-size:1.12rem;margin:0} ul{margin-bottom:0} code{overflow-wrap:anywhere}
+#status{min-height:1.6em}.date{display:grid}
+</style>
+<a href="/">返回单条查询</a>
+<h1>制度变更影响</h1>
+<form>
+  <div class="controls">
+    <label class="date">起始日期<input type="date" name="before" value="2026-05-01" required></label>
+    <label class="date">结束日期<input type="date" name="after" value="2026-10-01" required></label>
+  </div>
+  <fieldset><legend>审阅主题</legend>
+    <div class="controls">
+      <label><input type="checkbox" name="topic" value="retention" checked>日志留存</label>
+      <label><input type="checkbox" name="topic" value="delivery" checked>发布交接</label>
+      <label><input type="checkbox" name="topic" value="archive" checked>旧归档制度</label>
+      <label><input type="checkbox" name="topic" value="missing">无证据样例</label>
+    </div>
+  </fieldset>
+  <div class="controls"><button>比较版本</button><button type="button" class="secondary" id="export" disabled>下载 Markdown</button>
+  <button type="button" class="secondary" id="evaluate">运行评测</button></div>
+</form>
+<p id="status" role="status"></p>
+<div id="report"></div>
+<script>
+const form = document.querySelector("form");
+const status = document.querySelector("#status");
+const output = document.querySelector("#report");
+const download = document.querySelector("#export");
+const choices = {retention:"日志留存", delivery:"发布交接", archive:"旧归档制度", missing:"无证据样例"};
+const statuses = {added:"新增", retired:"失效", revised:"变更", unchanged:"无变化", no_evidence:"无证据"};
+let exportQuery = null;
+let exportReportId = null;
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function payload(data) {
+  return {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)};
+}
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  output.replaceChildren();
+  download.disabled = true;
+  const data = new FormData(form);
+  const query = {before:data.get("before"), after:data.get("after"), topics:data.getAll("topic")};
+  if (!query.topics.length || query.before >= query.after) {
+    status.textContent = "请选主题，并让结束日期晚于起始日期。";
+    return;
+  }
+  status.textContent = "正在读取两版证据…";
+  const submit = form.querySelector("button");
+  submit.disabled = true;
+  try {
+    const response = await fetch("/api/impact", payload(query));
+    if (!response.ok) throw Error("生成报告失败");
+    const report = await response.json();
+    status.textContent = (report.source_mode === "mcp" ? "MCP 核验" : "采用本地回退证据") +
+      "，报告 " + report.report_id.slice(0,12);
+    for (const row of report.rows) {
+      const card = node("article", "");
+      card.append(node("h2", choices[row.topic] + " · " + statuses[row.status]));
+      const list = node("ul", "");
+      for (const [label, records] of [["起始证据",row.before],["结束证据",row.after]]) {
+        const value = records.map(record => record.id + " · " + record.owner + " · " + record.text).join("；");
+        list.append(node("li", label + "：" + (value || "无")));
+      }
+      card.append(list);
+      output.append(card);
+    }
+    exportQuery = query;
+    exportReportId = report.report_id;
+    download.disabled = false;
+  } catch (error) { status.textContent = error.message; }
+  finally { submit.disabled = false; }
+});
+download.addEventListener("click", async () => {
+  download.disabled = true;
+  try {
+    const response = await fetch("/api/impact/report", payload(exportQuery));
+    if (!response.ok) throw Error("导出失败");
+    if (response.headers.get("X-Report-Id") !== exportReportId) throw Error("证据已变化，请重新比较");
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "policy-impact.md";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  } catch (error) { status.textContent = error.message; }
+  finally { download.disabled = false; }
+});
+document.querySelector("#evaluate").addEventListener("click", async event => {
+  event.target.disabled = true;
+  try {
+    const response = await fetch("/api/impact/evaluate");
+    if (!response.ok) throw Error("评测运行失败");
+    const result = await response.json();
+    status.textContent = "证据回归通过 " + result.passed + "/" + result.total +
+      (result.source_mode === "mcp" ? "，MCP 核验" : "，本地回退");
+  } catch(error) { status.textContent = error.message; }
+  finally { event.target.disabled = false; }
+});
+</script>
+</html>

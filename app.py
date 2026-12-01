@@ -8,8 +8,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from policy import brief, catalog
+from impact import router as impact_router
 
 app = FastAPI()
+app.include_router(impact_router)
 
 class Lookup(BaseModel):
     topic: str

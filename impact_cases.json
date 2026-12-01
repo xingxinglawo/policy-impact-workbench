@@ -1,0 +1,42 @@
+{
+  "query": {
+    "before": "2026-05-01",
+    "after": "2026-10-01",
+    "topics": [
+      "retention",
+      "delivery",
+      "archive",
+      "missing"
+    ]
+  },
+  "expected": {
+    "retention": [
+      "revised",
+      [
+        "RET-01"
+      ],
+      [
+        "RET-02"
+      ]
+    ],
+    "delivery": [
+      "added",
+      [],
+      [
+        "REL-04"
+      ]
+    ],
+    "archive": [
+      "retired",
+      [
+        "ARC-01"
+      ],
+      []
+    ],
+    "missing": [
+      "no_evidence",
+      [],
+      []
+    ]
+  }
+}

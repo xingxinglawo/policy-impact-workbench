@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>制度版本助手</title>
 <style>body{font:16px/1.65 system-ui;max-width:780px;margin:3rem auto;padding:0 1rem;color:#263449}label{display:inline-grid;margin-right:1rem}button,select,input{font:inherit;padding:.5rem}button{background:#254775;color:white;border:0}pre{background:#edf3fa;padding:1rem;white-space:pre-wrap}</style>
-<h1>制度版本助手</h1><form><label>主题<select name="topic"><option value="retention">日志留存</option><option value="delivery">发布交接</option></select></label><label>生效日期<input type="date" name="as_of" value="2026-10-01" required></label><label>执行方式<select name="mode"><option value="classic">按日期查原文</option><option value="agent">MCP 核验与版本比较</option></select></label><button>查询依据</button></form><pre id="result" aria-live="polite"></pre>
+<h1>制度版本助手</h1><p><a href="/impact">比较制度变更</a></p><form><label>主题<select name="topic"><option value="retention">日志留存</option><option value="delivery">发布交接</option></select></label><label>生效日期<input type="date" name="as_of" value="2026-10-01" required></label><label>执行方式<select name="mode"><option value="classic">按日期查原文</option><option value="agent">MCP 核验与版本比较</option></select></label><button>查询依据</button></form><pre id="result" aria-live="polite"></pre>
 <script>
 document.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
